@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="ABAP,Open Source,abaplint,lint,linter,SAP,static analysis" />
+  <title>rules.abaplint.org</title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+</head>
+<body>
+<div class="content"><h1>Downport unavailable</h1>
+&nbsp;<a href="/"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>home</title><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></a>&nbsp;<svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor" height="2ch"><title>downport</title><path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>&nbsp;<a href="https://github.com/abaplint/abaplint/blob/main/packages/core/src/rules/downport_unavailable.ts"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>edit</title><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></a>
+<p><tt>downport_unavailable</tt><br>
+</p>
+<h2>Description</h2>
+<p>Reports the objects that have no 7.02 form, so the downport cannot lower them</p><h2>Extended Information</h2>
+<p>Runs when the configured version is below v740sp02, and not open-abap.<br><br>One finding per object, with the first reason found:<br>* the object type does not exist before 7.40, see "objectTypes", eg. CDS views and RAP behavior definitions<br>* the code contains an EML statement, MODIFY/READ/COMMIT/ROLLBACK ENTITIES, GET PERMISSIONS, SET LOCKS or<br>RAISE ENTITY EVENT, which no 7.02 statement can replace<br>* the code names a class or interface that does not exist before 7.40, see "classes", eg. a behavior pool<br>inheriting from CL_ABAP_BEHAVIOR_HANDLER<br>* the code names another object of the project that is reported by this rule<br><br>The statements the downport rule lowers are not reported. The list of reported objects is the list of<br>objects to leave out of a 7.02 build.</p><h2>Default Configuration</h2>
+<div id="defaultConfigEditor" style="width:700px;height:532px;border:1px solid grey"></div>
+  <script src="/_monaco/vs/loader.js"></script>
+  <script src="/schema.js"></script>
+  <script src="/pack.bundle.js"></script>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      var modelUri = monaco.Uri.parse("a://b/foo.json");
+      var model = monaco.editor.createModel(`{
+  "exclude": [],
+  "severity": "Error",
+  "objectTypes": [
+    "BDEF",
+    "DCLS",
+    "DDLS",
+    "DDLX",
+    "DRTY",
+    "G4BA",
+    "HTTP",
+    "SAMC",
+    "SAPC",
+    "SIA6",
+    "SRVB",
+    "SRVD"
+  ],
+  "classes": [
+    "^cl_abap_behavior_",
+    "^xco_",
+    "^cl_apc_",
+    "^if_apc_",
+    "^cl_web_http_client_manager$",
+    "^(cl|cx|if)_aic_"
+  ]
+}`, "json", modelUri);
+
+      const schema = abaplintSchema;
+      schema["$ref"] = "#/definitions/DownportUnavailableConf",
+
+      monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+        validate: true,
+        schemas: [{
+          uri: "https://schema.abaplint.org/dummy.json",
+          fileMatch: [modelUri.toString()],
+          schema,
+        }],
+      });
+
+      var editor = monaco.editor.create(document.getElementById('defaultConfigEditor'), {
+        model: model,
+        autoClosingBrackets: false,
+        minimap: {enabled: false},
+        theme: "vs-dark"
+      });
+
+      editor.onDidChangeModelContent(() => configChanged(editor, "downport_unavailable"));
+    });
+  </script><i>Hover to see descriptions, Ctrl+Space for suggestions</i></div>
+</body>
+</html>
