@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="ABAP,Open Source,abaplint,lint,linter,SAP,static analysis" />
+  <title>rules.abaplint.org</title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+</head>
+<body>
+<div class="content"><h1>Complete structure conversion</h1>
+&nbsp;<a href="/"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>home</title><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></a>&nbsp;<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6" height="2ch">
+<title>example</title>
+<path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+</svg>&nbsp;<a href="https://github.com/abaplint/abaplint/blob/main/packages/core/src/rules/complete_structure_conversion.ts"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>edit</title><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></a>
+<p><tt>complete_structure_conversion</tt><br>
+</p>
+<h2>Description</h2>
+<p>Every component of a structure gets a value, and by its name, where another structure is converted to it</p><h2>Extended Information</h2>
+<p>Structures with other components are converted by position: neighbouring components can change places, texts<br>move from one component into the next, and the rest is cut off or initial. CORRESPONDING goes by name, but leaves the components<br>initial that only the target has, also after a component is renamed. Nothing of this shows in the source.<br><br>Only byPosition is on by default, the other options are off.<br><br>byPosition: checked are assignments, components and rows in VALUE, BASE, comparisons, and the parameters of methods, constructors<br>and function modules in the registry. The two structures, also substructures and the rows of tables, must have the same component<br>names and types in the same order. A structure and an elementary field are reported too. Not checked: statements for internal<br>and database tables like APPEND and INSERT, CASE, and PERFORM.<br><br>byName: each component of the target must have one of the same name and type in the source, or one that MAPPING assigns to it. The<br>order does not matter, and the source can have more components. Otherwise CORRESPONDING must be the BASE of a VALUE that names the<br>rest, or have a BASE itself. The BASE of an internal table does not count, it gives the new rows no values. The rows of a table in<br>a component are assigned by position, unless DEEP, MAPPING, EXCEPT or EXPANDING NESTED TABLES is used. Not checked:<br>CORRESPONDING with a lookup table, and field lists of SELECT which are not known statically.<br><br>completeValues: write "VALUE #( BASE VALUE #( ) id = 1 )" if the other components are initial on purpose. A component that is added<br>to the type later is reported wherever a structure is built without it. The rows of internal tables are checked too.<br><br>Never reported: generic, void and unknown types.<br><br><a href='https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/abenconversion_flat_flat.htm'>https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/abenconversion_flat_flat.htm</a><br><a href='https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/abencompatibility.htm'>https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/abencompatibility.htm</a></p><h2>Default Configuration</h2>
+<div id="defaultConfigEditor" style="width:700px;height:209px;border:1px solid grey"></div>
+  <script src="/_monaco/vs/loader.js"></script>
+  <script src="/schema.js"></script>
+  <script src="/pack.bundle.js"></script>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      var modelUri = monaco.Uri.parse("a://b/foo.json");
+      var model = monaco.editor.createModel(`{
+  "exclude": [],
+  "severity": "Error",
+  "byPosition": true,
+  "byName": false,
+  "differentTypes": false,
+  "completeValues": false,
+  "allowEntityMapping": false
+}`, "json", modelUri);
+
+      const schema = abaplintSchema;
+      schema["$ref"] = "#/definitions/CompleteStructureConversionConf",
+
+      monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+        validate: true,
+        schemas: [{
+          uri: "https://schema.abaplint.org/dummy.json",
+          fileMatch: [modelUri.toString()],
+          schema,
+        }],
+      });
+
+      var editor = monaco.editor.create(document.getElementById('defaultConfigEditor'), {
+        model: model,
+        autoClosingBrackets: false,
+        minimap: {enabled: false},
+        theme: "vs-dark"
+      });
+
+      editor.onDidChangeModelContent(() => configChanged(editor, "complete_structure_conversion"));
+    });
+  </script><i>Hover to see descriptions, Ctrl+Space for suggestions</i><h2>Examples</h2>
+<div id="examplesEditor" style="width:700px;height:589px;border:1px solid grey"></div>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      initABAP(`* Bad example
+TYPES: BEGIN OF t_order,
+         id    TYPE i,
+         price TYPE i,
+       END OF t_order.
+TYPES: BEGIN OF t_line,
+         price    TYPE i,
+         id       TYPE i,
+         position TYPE i,
+       END OF t_line.
+DATA l_order TYPE t_order.
+DATA l_line TYPE t_line.
+l_line = l_order.
+l_line = CORRESPONDING #( l_order ).
+
+* Good example
+TYPES: BEGIN OF t_order,
+         id    TYPE i,
+         price TYPE i,
+       END OF t_order.
+TYPES: BEGIN OF t_line,
+         price    TYPE i,
+         id       TYPE i,
+         position TYPE i,
+       END OF t_line.
+DATA l_order TYPE t_order.
+DATA l_line TYPE t_line.
+l_line = VALUE #( BASE CORRESPONDING #( l_order ) position = 1 ).
+l_order = CORRESPONDING #( l_line ).`, "complete_structure_conversion");
+    });
+  </script><br><br></div>
+</body>
+</html>

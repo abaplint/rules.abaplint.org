@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="ABAP,Open Source,abaplint,lint,linter,SAP,static analysis" />
+  <title>rules.abaplint.org</title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+</head>
+<body>
+<div class="content"><h1>Long time stamp assigned to short time stamp</h1>
+&nbsp;<a href="/"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>home</title><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></a>&nbsp;<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6" height="2ch">
+<title>example</title>
+<path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+</svg>&nbsp;<a href="https://github.com/abaplint/abaplint/blob/main/packages/core/src/rules/timestampl_to_timestamp.ts"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>edit</title><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></a>
+<p><tt>timestampl_to_timestamp</tt><br>
+</p>
+<h2>Description</h2>
+<p>Reports the assignment of a long time stamp to a short time stamp, which rounds to second 60</p><h2>Extended Information</h2>
+<p>Assigning a long time stamp, type p LENGTH 11 DECIMALS 7 like TIMESTAMPL, to a short<br>time stamp, type p LENGTH 8 DECIMALS 0 like TIMESTAMP, rounds the fraction of the second. 20240101235959.9999999<br>becomes 20240101235960, which is not a valid time stamp. Use cl_abap_tstmp=&gt;move_to_short( ), which truncates.<br><br>Reported, decided on the types of source and target:<br><br>* target = source.<br>* a component of a VALUE expression, VALUE #( ts = source )<br>* an actual parameter passed by value in a method call, zcl_foo=&gt;bar( iv_ts = source )<br><br>where source is a variable, a component or a functional method call returning a long time stamp.<br><br>When the DDIC types are not known, the void types TIMESTAMPL and TZNTSTMPL are taken as long, and<br>TIMESTAMP and TZNTSTMPS as short time stamps. A packed type named TIMESTAMPL or TZNTSTMPL is long whatever its<br>decimals, dependencies with a domain without DECIMALS give it p LENGTH 11 DECIMALS 0.<br><br>Not reported: CONV, cl_abap_tstmp=&gt;move_to_short( ), other packed types, unknown or void types of other names,<br>and objects with syntax errors.</p><h2>Default Configuration</h2>
+<div id="defaultConfigEditor" style="width:700px;height:114px;border:1px solid grey"></div>
+  <script src="/_monaco/vs/loader.js"></script>
+  <script src="/schema.js"></script>
+  <script src="/pack.bundle.js"></script>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      var modelUri = monaco.Uri.parse("a://b/foo.json");
+      var model = monaco.editor.createModel(`{
+  "exclude": [],
+  "severity": "Error"
+}`, "json", modelUri);
+
+      const schema = abaplintSchema;
+      schema["$ref"] = "#/definitions/TimestamplToTimestampConf",
+
+      monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+        validate: true,
+        schemas: [{
+          uri: "https://schema.abaplint.org/dummy.json",
+          fileMatch: [modelUri.toString()],
+          schema,
+        }],
+      });
+
+      var editor = monaco.editor.create(document.getElementById('defaultConfigEditor'), {
+        model: model,
+        autoClosingBrackets: false,
+        minimap: {enabled: false},
+        theme: "vs-dark"
+      });
+
+      editor.onDidChangeModelContent(() => configChanged(editor, "timestampl_to_timestamp"));
+    });
+  </script><i>Hover to see descriptions, Ctrl+Space for suggestions</i><h2>Examples</h2>
+<div id="examplesEditor" style="width:700px;height:247px;border:1px solid grey"></div>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      initABAP(`* Bad example
+DATA lv_long TYPE timestampl.
+DATA lv_short TYPE timestamp.
+GET TIME STAMP FIELD lv_long.
+lv_short = lv_long.
+
+* Good example
+DATA lv_long TYPE timestampl.
+DATA lv_short TYPE timestamp.
+GET TIME STAMP FIELD lv_long.
+lv_short = cl_abap_tstmp=>move_to_short( lv_long ).`, "timestampl_to_timestamp");
+    });
+  </script><br><br></div>
+</body>
+</html>

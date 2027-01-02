@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="ABAP,Open Source,abaplint,lint,linter,SAP,static analysis" />
+  <title>rules.abaplint.org</title>
+  <link rel="stylesheet" type="text/css" href="/style.css">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+</head>
+<body>
+<div class="content"><h1>Block indentation</h1>
+&nbsp;<a href="/"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>home</title><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></a>&nbsp;<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>quick fix</title><path d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>&nbsp;<svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor" height="2ch"><title>whitespace</title><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"></path></svg>&nbsp;<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" height="2ch">
+<title>single file</title>
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>&nbsp;<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6" height="2ch">
+<title>example</title>
+<path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+</svg>&nbsp;<a href="https://github.com/abaplint/abaplint/blob/main/packages/core/src/rules/block_indentation.ts"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" height="2ch"><title>edit</title><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></a>
+<p><tt>block_indentation</tt><br>
+</p>
+<h2>Description</h2>
+<p>Checks that arguments are indented by one step, with the closing bracket at the start of a line</p><h2>Extended Information</h2>
+<p>For method calls, VALUE, NEW and the other constructor expressions. A longer name of a method or<br>variable moves no other line.<br><br>It contradicts the rules align_parameters, line_only_punc and in_statement_indentation, use either this rule or these.<br>Clean ABAP recommends another layout, see<br><a href='https://github.com/SAP/styleguides/blob/main/clean-abap/CleanABAP.md#close-brackets-at-line-end'>https://github.com/SAP/styleguides/blob/main/clean-abap/CleanABAP.md#close-brackets-at-line-end</a><br><br>A bracket that is closed on the line where it is opened is not checked. For all others:<br>- nothing follows the opening bracket on its line, and each argument starts on a line of its own<br>- the arguments are indented by two blanks from the start of the line with the opening bracket<br>- EXPORTING, IMPORTING, CHANGING, RECEIVING and EXCEPTIONS are alone on their lines, their parameters are indented by four blanks<br>- the closing bracket is the first character of its line, in the column where the line with the opening bracket starts,<br>and the end of the statement follows it on the same line<br>- there is one blank on both sides of the "=" of an argument<br><br>These are arguments too: LET, BASE, FOR, WHERE of FOR, each row of a table, the operand of SWITCH, WHEN, ELSE, INIT and NEXT.<br><br>An argument can have more lines, for example a long calculation. These lines are not checked, the quick fix moves them<br>together with the argument.<br><br>At most one issue is reported per statement, the quick fix changes the whole statement.<br><br>The option fullFormat checks the full format of the code. There is one format and no options for its details, so code looks the<br>same everywhere. One step is always two blanks. In addition to the above:<br>- there is one statement per line, and the statements in a block are indented by one step<br>- a branch or section is in the column of the statement that it belongs to: ELSE of IF, CATCH and CLEANUP of TRY, WHEN of CASE,<br>and PUBLIC SECTION of CLASS<br>- in consecutive lines with the same indentation, these are in one column: comments behind the code, TYPE and VALUE of declarations,<br>TYPE of the parameters of METHODS, EVENTS and FORM, and the "=" of arguments and components, if these have a line of their own.<br>LIKE is in the column of TYPE. Declarations that are not in a chain are only in one column if they have the same keyword, like DATA.<br>One with more lines is not aligned and ends the column, like an empty line or a comment. The blanks of the column count for the<br>length of the line, so they can be the reason for a line break. Only for these there can be more<br>than one blank, so not in statements like "a = 1."<br>- keywords and pragmas are upper case and identifiers lower case, without exceptions<br>- comments start with a quotation mark, so a comment that starts with "*" is changed and indented, except for the ones that start<br>with *", *{, *} or *$, which are from tools<br>- there is one blank where the code has more than one, and none in front of the end of the statement<br>- there is one empty line between methods, and none in a statement, except between the parts of a chain. Everywhere else there is at<br>most one in a row, none at the start of the file, no blanks at the end of a line, and one line break at the end of the file<br>- the line breaks in the source do not matter, only the ones at comments. A statement is on one line if it has at most 100 characters<br>with its indentation, and otherwise it has line breaks at these places, from the outside to the inside, until the lines are short enough:<br>the clauses of the statement, AND, OR and EQUIV in conditions, the operators with the lowest priority in calculations and<br>concatenations, the parts of lists, and the additions of declarations and parameters, like WITH KEY, INITIAL SIZE, VALUE, READ-ONLY,<br>DEFAULT and OPTIONAL. So a line can be longer, for example because of a long literal<br>- the text of a string template is never split, as ABAP does not allow a line break there. The expressions in its curly brackets have<br>the layout of all others, so a long call in a template has a line for each parameter. A variable in front of the template is easier to read<br>- brackets in conditions and calculations, of subqueries, table expressions and THROW have the layout of the other brackets<br>- in a chain with more than one declaration, like "DATA: a TYPE i, b TYPE i.", each part starts a line, indented by one more step<br>for each BEGIN OF around it. The parts of other chains, like "CLEAR: a, b.", are on one line if they have at most 60 characters<br>- parameters, components, rows, key components, and the content of the brackets of all constructor expressions are on one line if they<br>have at most 60 characters. If they are longer, or if there is a comment in them, each one starts a line. So the code is read<br>from top to bottom. The same applies to the parameters of METHODS, EVENTS, FORM, PERFORM, CALL FUNCTION, CREATE OBJECT, RAISE and so on<br>- if there is more than one of the words like EXPORTING, they are never on one line. Each is alone on its line, with each parameter<br>on a line of its own<br>- if the fields of a SELECT, or the key components of READ and DELETE, have more than 60 characters, then each of them starts a line<br>- all other lines are indented by one step from the start of the statement or argument<br>- if the statement opens a block, like IF, LOOP, WHEN or CATCH, its other lines are indented by one more step, so they are not in the<br>column of the block. This does not apply to the content of a bracket, as the closing bracket separates it from the block<br><br>Native SQL, the content of macros, and statements with syntax errors are not changed.<br>The indentation, also of comments, is not checked in files with syntax errors.<br><br>This is the only layout rule that is needed with fullFormat. Switch off all others, some of them contradict it, and then the quick<br>fixes undo each other: align_parameters, align_pseudo_comments, align_type_expressions, colon_missing_space, contains_tab,<br>double_space, empty_line_in_statement, final_newline, in_statement_indentation, indentation, keep_single_parameter_on_one_line,<br>keyword_case, line_break_multiple_parameters, line_only_punc, max_one_method_parameter_per_line, max_one_statement,<br>newline_between_methods, sequential_blank, space_before_colon, space_before_dot, start_at_tab, whitespace_end</p><h2>Default Configuration</h2>
+<div id="defaultConfigEditor" style="width:700px;height:133px;border:1px solid grey"></div>
+  <script src="/_monaco/vs/loader.js"></script>
+  <script src="/schema.js"></script>
+  <script src="/pack.bundle.js"></script>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      var modelUri = monaco.Uri.parse("a://b/foo.json");
+      var model = monaco.editor.createModel(`{
+  "exclude": [],
+  "severity": "Error",
+  "fullFormat": false
+}`, "json", modelUri);
+
+      const schema = abaplintSchema;
+      schema["$ref"] = "#/definitions/BlockIndentationConf",
+
+      monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+        validate: true,
+        schemas: [{
+          uri: "https://schema.abaplint.org/dummy.json",
+          fileMatch: [modelUri.toString()],
+          schema,
+        }],
+      });
+
+      var editor = monaco.editor.create(document.getElementById('defaultConfigEditor'), {
+        model: model,
+        autoClosingBrackets: false,
+        minimap: {enabled: false},
+        theme: "vs-dark"
+      });
+
+      editor.onDidChangeModelContent(() => configChanged(editor, "block_indentation"));
+    });
+  </script><i>Hover to see descriptions, Ctrl+Space for suggestions</i><h2>Examples</h2>
+<div id="examplesEditor" style="width:700px;height:570px;border:1px solid grey"></div>
+  <script>
+    require.config({ paths: { 'vs': '/_monaco/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      initABAP(`* Bad example
+me->read( EXPORTING i_name  = l_name
+          IMPORTING e_text  = DATA(l_text)
+                    e_error = DATA(l_error) ).
+
+* Good example
+me->read(
+  EXPORTING
+    i_name = l_name
+  IMPORTING
+    e_text = DATA(l_text)
+    e_error = DATA(l_error)
+).
+
+DATA(l_items) = VALUE t_items(
+  ( id = 1 price = 2 )
+  (
+    id = 2
+    price = 3
+  )
+).
+
+l_text = me->reader(
+  i_name = l_name
+)->text(
+  i_from = 1
+  i_to = 2
+).`, "block_indentation");
+    });
+  </script><br><br></div>
+</body>
+</html>
